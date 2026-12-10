@@ -23,4 +23,17 @@ public static class DependencyInjection
 
         return services;
     }
+
+    public static async Task<IReadOnlyList<string>> MigrateLedgerDatabaseAsync(
+        this IServiceProvider services,
+        CancellationToken cancellationToken = default)
+    {
+        await using var scope = services.CreateAsyncScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<LedgerDbContext>();
+
+        var pendingMigrations = (await dbContext.Database.GetPendingMigrationsAsync(cancellationToken)).ToArray();
+        await dbContext.Database.MigrateAsync(cancellationToken);
+
+        return pendingMigrations;
+    }
 }
