@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\CreditLedger.Application\CreditLedger.Application.csproj" />
+    <ProjectReference Include="..\CreditLedger.Infrastructure\CreditLedger.Infrastructure.csproj" />
+    <ProjectReference Include="..\CreditLedger.Contracts\CreditLedger.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>
