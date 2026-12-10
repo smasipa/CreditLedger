@@ -1,0 +1,26 @@
+using CreditLedger.Application.Abstractions;
+using CreditLedger.Infrastructure.Exceptions;
+using CreditLedger.Infrastructure.Persistence;
+using CreditLedger.Infrastructure.Persistence.Repositories;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace CreditLedger.Infrastructure;
+
+public static class DependencyInjection
+{
+    public const string ConnectionStringName = "LedgerDb";
+    public const string ConnectionStringConfigurationKey = "ConnectionStrings:" + ConnectionStringName;
+
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString(ConnectionStringName)
+            ?? throw InfrastructureExceptions.ConnectionStringMissing(ConnectionStringName);
+
+        services.AddDbContext<LedgerDbContext>(options => options.UseSqlServer(connectionString));
+        services.AddScoped<IAdjustmentRepository, AdjustmentRepository>();
+
+        return services;
+    }
+}
