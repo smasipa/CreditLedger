@@ -20,14 +20,17 @@ public readonly struct Money : IEquatable<Money>
 
     public static Result<Money> Create(decimal amount)
     {
-        var rounded = decimal.Round(amount, Scale);
+        if (decimal.Round(amount, Scale) != amount)
+        {
+            return MoneyErrors.TooManyDecimalPlaces;
+        }
 
-        if (Math.Abs(rounded) > MaxAbsoluteAmount)
+        if (Math.Abs(amount) > MaxAbsoluteAmount)
         {
             return MoneyErrors.OutOfRange;
         }
 
-        return new Money(rounded);
+        return new Money(amount);
     }
 
     public static Money operator +(Money left, Money right) => new(left.Value + right.Value);

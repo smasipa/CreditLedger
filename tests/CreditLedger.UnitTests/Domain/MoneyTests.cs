@@ -28,7 +28,7 @@ public sealed class MoneyTests
     {
         var money = Money.Create(Parse(amount));
 
-        money.IsSuccess.ShouldBeFalse();
+        money.Errors.ShouldHaveSingleItem().ShouldBe(MoneyErrors.TooManyDecimalPlaces);
     }
 
     [Fact]
