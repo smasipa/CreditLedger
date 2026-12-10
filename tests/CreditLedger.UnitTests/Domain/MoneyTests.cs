@@ -20,6 +20,17 @@ public sealed class MoneyTests
         money.Value.Value.ShouldBe(Parse(amount));
     }
 
+    [Theory]
+    [InlineData("50.005")]
+    [InlineData("0.001")]
+    [InlineData("-10.999")]
+    public void Create_WithMoreThanTwoDecimalPlaces_FailsInsteadOfRounding(string amount)
+    {
+        var money = Money.Create(Parse(amount));
+
+        money.IsSuccess.ShouldBeFalse();
+    }
+
     [Fact]
     public void Create_BeyondStorageRange_Fails()
     {
