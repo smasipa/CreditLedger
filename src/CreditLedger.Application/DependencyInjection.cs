@@ -1,5 +1,9 @@
+using CreditLedger.Application.Adjustments.GetAdjustment;
 using CreditLedger.Application.Adjustments.RecordAdjustment;
+using CreditLedger.Application.Balances.GetBalance;
 using CreditLedger.Application.Pipeline;
+using CreditLedger.Domain.Adjustments;
+using CreditLedger.Domain.Customers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -12,6 +16,8 @@ public static class DependencyInjection
         services.TryAddSingleton(TimeProvider.System);
 
         return services
-            .AddValidatedHandler<RecordAdjustmentCommand, RecordAdjustmentOutcome, RecordAdjustmentHandler, RecordAdjustmentValidator>();
+            .AddValidatedHandler<RecordAdjustmentCommand, RecordAdjustmentOutcome, RecordAdjustmentHandler, RecordAdjustmentValidator>()
+            .AddValidatedHandler<GetAdjustmentQuery, Adjustment, GetAdjustmentHandler, GetAdjustmentValidator>()
+            .AddValidatedHandler<GetBalanceQuery, CustomerBalance, GetBalanceHandler, GetBalanceValidator>();
     }
 }
