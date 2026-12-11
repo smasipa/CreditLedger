@@ -1,4 +1,5 @@
 using CreditLedger.Application.Adjustments.GetAdjustment;
+using CreditLedger.Application.Adjustments.GetRecentAdjustments;
 using CreditLedger.Application.Adjustments.RecordAdjustment;
 using CreditLedger.Application.Balances.GetBalance;
 using CreditLedger.Application.Pipeline;
@@ -18,6 +19,7 @@ public static class DependencyInjection
         return services
             .AddValidatedHandler<RecordAdjustmentCommand, RecordAdjustmentOutcome, RecordAdjustmentHandler, RecordAdjustmentValidator>()
             .AddValidatedHandler<GetAdjustmentQuery, Adjustment, GetAdjustmentHandler, GetAdjustmentValidator>()
+            .AddValidatedHandler<GetRecentAdjustmentsQuery, IReadOnlyList<Adjustment>, GetRecentAdjustmentsHandler, GetRecentAdjustmentsValidator>()
             .AddValidatedHandler<GetBalanceQuery, CustomerBalance, GetBalanceHandler, GetBalanceValidator>();
     }
 }

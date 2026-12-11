@@ -8,6 +8,7 @@ internal static class ApiRoutes
 
     public const string ByExternalAdjustmentId = "{externalAdjustmentId}";
     public const string CustomerBalance = "{customerId}/balance";
+    public const string CustomerAdjustments = "{customerId}/adjustments";
 
     public const string LiveHealth = "/health/live";
     public const string ReadyHealth = "/health/ready";

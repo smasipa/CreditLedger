@@ -29,6 +29,19 @@ internal sealed class AdjustmentRepository(
             .Where(adjustment => adjustment.CustomerId == customerId)
             .ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<Adjustment>> ListRecentByCustomerAsync(
+        CustomerId customerId,
+        int limit,
+        CancellationToken cancellationToken) =>
+        await dbContext.Adjustments
+            .AsNoTracking()
+            .Where(adjustment => adjustment.CustomerId == customerId)
+            .OrderByDescending(adjustment => adjustment.OccurredAt)
+            .ThenByDescending(adjustment => adjustment.RecordedAt)
+            .ThenByDescending(adjustment => adjustment.Id)
+            .Take(limit)
+            .ToListAsync(cancellationToken);
+
     public async Task<StoredAdjustment> AddOrGetExistingAsync(Adjustment adjustment, CancellationToken cancellationToken)
     {
         dbContext.Adjustments.Add(adjustment);

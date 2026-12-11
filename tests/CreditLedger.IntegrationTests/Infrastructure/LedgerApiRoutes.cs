@@ -11,4 +11,10 @@ internal static class LedgerApiRoutes
 
     public static string Balance(string customerId) =>
         $"/ledger/customers/{Uri.EscapeDataString(customerId)}/balance";
+
+    public static string RecentAdjustments(string customerId) =>
+        $"/ledger/customers/{Uri.EscapeDataString(customerId)}/adjustments";
+
+    public static string RecentAdjustments(string customerId, int limit) =>
+        $"{RecentAdjustments(customerId)}?limit={limit}";
 }

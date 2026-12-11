@@ -1,4 +1,5 @@
 using CreditLedger.Application.Adjustments.GetAdjustment;
+using CreditLedger.Application.Adjustments.GetRecentAdjustments;
 using CreditLedger.Application.Balances.GetBalance;
 using CreditLedger.Domain.Adjustments;
 using CreditLedger.Domain.Customers;
@@ -32,5 +33,35 @@ public sealed class QueryValidatorTests
 
         error.Code.ShouldBe(ExternalAdjustmentIdErrors.TooLong.Code);
         error.Field.ShouldBe(nameof(GetAdjustmentQuery.ExternalAdjustmentId));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(GetRecentAdjustmentsQuery.MaxLimit + 1)]
+    public void GetRecentAdjustmentsValidator_WithLimitOutOfRange_ReportsLimitOutOfRange(int limit)
+    {
+        var error = new GetRecentAdjustmentsValidator().Validate(new GetRecentAdjustmentsQuery("C00123", limit)).ShouldHaveSingleItem();
+
+        error.Code.ShouldBe(GetRecentAdjustmentsErrors.LimitOutOfRange.Code);
+        error.Field.ShouldBe(nameof(GetRecentAdjustmentsQuery.Limit));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(GetRecentAdjustmentsQuery.MinLimit)]
+    [InlineData(GetRecentAdjustmentsQuery.MaxLimit)]
+    public void GetRecentAdjustmentsValidator_WithMissingOrInRangeLimit_ReportsNothing(int? limit)
+    {
+        new GetRecentAdjustmentsValidator().Validate(new GetRecentAdjustmentsQuery("C00123", limit)).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void GetRecentAdjustmentsValidator_WithBlankCustomerAndBadLimit_ReportsBoth()
+    {
+        var errors = new GetRecentAdjustmentsValidator().Validate(new GetRecentAdjustmentsQuery(" ", 0));
+
+        errors.Select(error => error.Field).ShouldBe(
+            [nameof(GetRecentAdjustmentsQuery.CustomerId), nameof(GetRecentAdjustmentsQuery.Limit)]);
     }
 }
