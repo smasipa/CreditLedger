@@ -26,8 +26,8 @@ public sealed class Adjustment
         Amount = amount;
         Reason = reason.Value;
         Notes = notes.Value;
-        OccurredAt = occurredAt;
-        RecordedAt = recordedAt;
+        OccurredAt = occurredAt.ToUniversalTime();
+        RecordedAt = recordedAt.ToUniversalTime();
     }
 
     public Guid Id { get; private set; }
