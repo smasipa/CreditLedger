@@ -46,6 +46,9 @@ public sealed class Adjustment
 
     public DateTimeOffset RecordedAt { get; private set; }
 
+    public bool HasSameFinancialEffectAs(CustomerId customerId, Money amount) =>
+        CustomerId == customerId && Amount == amount;
+
     public static Result<Adjustment> Record(
         ExternalAdjustmentId externalAdjustmentId,
         CustomerId customerId,

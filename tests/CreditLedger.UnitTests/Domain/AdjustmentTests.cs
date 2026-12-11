@@ -68,4 +68,29 @@ public sealed class AdjustmentTests
 
         result.Errors.ShouldBe([AdjustmentErrors.AmountIsZero, AdjustmentErrors.OccurredInTheFuture], ignoreOrder: true);
     }
+
+    [Fact]
+    public void HasSameFinancialEffectAs_WithSameCustomerAndAmount_IgnoresReasonAndTiming()
+    {
+        var original = new AdjustmentBuilder().WithAmount(120.00m).Build();
+
+        original.HasSameFinancialEffectAs(original.CustomerId, Money.Create(120m).Value).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void HasSameFinancialEffectAs_WithDifferentAmount_IsFalse()
+    {
+        var original = new AdjustmentBuilder().WithAmount(120.00m).Build();
+
+        original.HasSameFinancialEffectAs(original.CustomerId, Money.Create(-120.00m).Value).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void HasSameFinancialEffectAs_WithDifferentCustomer_IsFalse()
+    {
+        var original = new AdjustmentBuilder().Build();
+        var otherCustomer = new AdjustmentBuilder().ForCustomer("C00999").Build().CustomerId;
+
+        original.HasSameFinancialEffectAs(otherCustomer, original.Amount).ShouldBeFalse();
+    }
 }

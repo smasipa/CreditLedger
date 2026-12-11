@@ -23,7 +23,7 @@ internal sealed class RecordAdjustmentHandler(
         var existing = await adjustments.FindByExternalIdAsync(input.ExternalAdjustmentId, cancellationToken);
         if (existing is not null)
         {
-            return ResolveRepeatedSubmission(existing);
+            return ResolveRepeatedSubmission(existing, input);
         }
 
         var adjustment = Adjustment.Record(
@@ -48,7 +48,7 @@ internal sealed class RecordAdjustmentHandler(
             return RecordAdjustmentOutcome.Recorded(stored.Adjustment);
         }
 
-        return ResolveRepeatedSubmission(stored.Adjustment);
+        return ResolveRepeatedSubmission(stored.Adjustment, input);
     }
 
     private static ValidatedInput ReadValidatedInput(RecordAdjustmentCommand command)
@@ -65,8 +65,13 @@ internal sealed class RecordAdjustmentHandler(
             occurredAt);
     }
 
-    private RecordAdjustmentOutcome ResolveRepeatedSubmission(Adjustment original)
+    private Result<RecordAdjustmentOutcome> ResolveRepeatedSubmission(Adjustment original, ValidatedInput input)
     {
+        if (!original.HasSameFinancialEffectAs(input.CustomerId, input.Amount))
+        {
+            return AdjustmentErrors.ExternalIdUsedForDifferentAdjustment;
+        }
+
         logger.AdjustmentAlreadyRecorded(original.ExternalAdjustmentId.Value);
         return RecordAdjustmentOutcome.AlreadyRecorded(original);
     }

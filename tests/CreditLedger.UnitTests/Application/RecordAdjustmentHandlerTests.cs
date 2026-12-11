@@ -52,6 +52,22 @@ public sealed class RecordAdjustmentHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_WhenRepeatedWithDifferentAmount_ReturnsConflictWithoutAddingAgain()
+    {
+        var original = new AdjustmentBuilder().Build();
+        _repository
+            .FindByExternalIdAsync(original.ExternalAdjustmentId, Arg.Any<CancellationToken>())
+            .Returns(original);
+
+        var outcome = await _handler.HandleAsync(RecordAdjustmentCommands.Valid() with { Amount = 75.00m }, CancellationToken.None);
+
+        var error = outcome.Errors.ShouldHaveSingleItem();
+        error.ShouldBe(AdjustmentErrors.ExternalIdUsedForDifferentAdjustment);
+        error.Kind.ShouldBe(ErrorKind.Conflict);
+        await _repository.DidNotReceive().AddOrGetExistingAsync(Arg.Any<Adjustment>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task HandleAsync_WhenConcurrentRequestWinsTheInsert_ReturnsTheWinnersAdjustment()
     {
         var winner = new AdjustmentBuilder().WithReason("Recorded by the concurrent request").Build();
