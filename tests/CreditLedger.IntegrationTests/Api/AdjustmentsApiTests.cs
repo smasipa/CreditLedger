@@ -1,0 +1,87 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Net.Mime;
+using System.Text;
+using System.Text.Json;
+using CreditLedger.Contracts.Adjustments;
+using CreditLedger.IntegrationTests.Infrastructure;
+using Microsoft.AspNetCore.Mvc;
+using Shouldly;
+
+namespace CreditLedger.IntegrationTests.Api;
+
+[Collection(LedgerApiCollection.Name)]
+public sealed class AdjustmentsApiTests(LedgerApiFactory factory)
+{
+    private readonly HttpClient _client = factory.CreateClient();
+
+    [Fact]
+    public async Task Post_WithValidAdjustment_Returns201WithLocationAndTwoDecimalUtcBody()
+    {
+        var request = TestData.Adjustment(TestData.UniqueCustomerId(), 50m);
+
+        var response = await _client.PostAsJsonAsync(LedgerApiRoutes.Adjustments, request);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Created);
+        response.Headers.Location.ShouldNotBeNull().AbsolutePath.ShouldBe(LedgerApiRoutes.Adjustment(request.ExternalAdjustmentId.ShouldNotBeNull()));
+
+        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        body.RootElement.GetProperty("amount").GetRawText().ShouldBe("50.00");
+        body.RootElement.GetProperty("occurredAt").GetString().ShouldBe("2026-11-12T10:30:00Z");
+    }
+
+    [Fact]
+    public async Task Post_RepeatedWithSameExternalId_Returns200WithOriginalAndRecordsOnce()
+    {
+        var customerId = TestData.UniqueCustomerId();
+        var original = TestData.Adjustment(customerId, 120m);
+        var retry = original with { Reason = "Manual credit (retry)", OccurredAt = TestData.OccurredAt.AddSeconds(2) };
+
+        var first = await _client.PostAsJsonAsync(LedgerApiRoutes.Adjustments, original);
+        var second = await _client.PostAsJsonAsync(LedgerApiRoutes.Adjustments, retry);
+
+        first.StatusCode.ShouldBe(HttpStatusCode.Created);
+        second.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await second.Content.ReadFromJsonAsync<AdjustmentResponse>()).ShouldNotBeNull().Reason.ShouldBe(original.Reason);
+
+        var balance = await BalanceApiTests.GetBalanceAsync(_client, customerId);
+        balance.Balance.ShouldBe(120.00m);
+    }
+
+    [Fact]
+    public async Task Post_WithMissingAndInvalidFields_Returns400WithEveryFieldInOneResponse()
+    {
+        var request = new RecordAdjustmentRequest { Amount = 10.001m };
+
+        var response = await _client.PostAsJsonAsync(LedgerApiRoutes.Adjustments, request);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        response.Content.Headers.ContentType.ShouldNotBeNull().MediaType.ShouldBe(MediaTypeNames.Application.ProblemJson);
+        var problem = (await response.Content.ReadFromJsonAsync<ValidationProblemDetails>()).ShouldNotBeNull();
+        problem.Errors.Keys.ShouldBe(
+            ["externalAdjustmentId", "customerId", "amount", "reason", "occurredAt"],
+            ignoreOrder: true);
+    }
+
+    [Fact]
+    public async Task Post_OccurringInTheFuture_Returns422WithErrorCode()
+    {
+        var request = TestData.Adjustment(TestData.UniqueCustomerId(), 10m) with
+        {
+            OccurredAt = DateTimeOffset.UtcNow.AddDays(1),
+        };
+
+        var response = await _client.PostAsJsonAsync(LedgerApiRoutes.Adjustments, request);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.UnprocessableEntity);
+        (await response.ReadErrorCodesAsync()).ShouldBe(["adjustment.occurred_in_the_future"]);
+    }
+
+    [Fact]
+    public async Task GetByExternalId_ForUnknownAdjustment_Returns404()
+    {
+        var response = await _client.GetAsync(LedgerApiRoutes.Adjustment(TestData.UniqueExternalAdjustmentId()));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+}
