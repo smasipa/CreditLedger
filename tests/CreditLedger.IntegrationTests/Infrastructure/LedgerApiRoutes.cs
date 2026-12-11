@@ -3,6 +3,8 @@ namespace CreditLedger.IntegrationTests.Infrastructure;
 internal static class LedgerApiRoutes
 {
     public const string Adjustments = "/ledger/adjustments";
+    public const string LiveHealth = "/health/live";
+    public const string ReadyHealth = "/health/ready";
 
     public static string Adjustment(string externalAdjustmentId) =>
         $"{Adjustments}/{Uri.EscapeDataString(externalAdjustmentId)}";

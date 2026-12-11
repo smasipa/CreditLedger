@@ -1,5 +1,6 @@
 using CreditLedger.Application.Abstractions;
 using CreditLedger.Infrastructure.Exceptions;
+using CreditLedger.Infrastructure.Health;
 using CreditLedger.Infrastructure.Persistence;
 using CreditLedger.Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -26,6 +27,9 @@ public static class DependencyInjection
                 (CoreEventId.SaveChangesFailed, LogLevel.Information),
                 (RelationalEventId.CommandError, LogLevel.Information))));
         services.AddScoped<IAdjustmentRepository, AdjustmentRepository>();
+
+        services.AddHealthChecks()
+            .AddDbContextCheck<LedgerDbContext>(tags: [HealthCheckTags.Ready]);
 
         return services;
     }

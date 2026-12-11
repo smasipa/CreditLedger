@@ -1,3 +1,4 @@
+using CreditLedger.Api.Health;
 using CreditLedger.Application;
 using CreditLedger.Infrastructure;
 
@@ -16,5 +17,6 @@ app.UseStatusCodePages();
 
 app.UseHttpsRedirection();
 app.MapControllers();
+app.MapLedgerHealthChecks();
 
 await app.RunAsync();
