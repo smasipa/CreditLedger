@@ -1,0 +1,50 @@
+@Api = http://localhost:5265
+@CustomerId = C00123
+
+### Record a credit (201 the first time, 200 on a repeat)
+POST {{Api}}/ledger/adjustments
+Content-Type: application/json
+api-version: 1.0
+
+{
+  "externalAdjustmentId": "adj-2026-0001",
+  "customerId": "{{CustomerId}}",
+  "amount": 150.00,
+  "reason": "Return",
+  "occurredAt": "2026-12-01T09:30:00Z",
+  "notes": "RMA-441"
+}
+
+### Record a debit
+POST {{Api}}/ledger/adjustments
+Content-Type: application/json
+api-version: 1.0
+
+{
+  "externalAdjustmentId": "adj-2026-0002",
+  "customerId": "{{CustomerId}}",
+  "amount": -24.50,
+  "reason": "Service fee",
+  "occurredAt": "2026-12-02T14:00:00Z"
+}
+
+### Read one adjustment
+GET {{Api}}/ledger/adjustments/adj-2026-0001
+api-version: 1.0
+
+### Balance as of now
+GET {{Api}}/ledger/customers/{{CustomerId}}/balance
+api-version: 1.0
+
+### Most recent adjustments
+GET {{Api}}/ledger/customers/{{CustomerId}}/adjustments?limit=10
+api-version: 1.0
+
+### OpenAPI document (Development only)
+GET {{Api}}/openapi/v1.json
+
+### Liveness: the process is up
+GET {{Api}}/health/live
+
+### Readiness: the database is reachable
+GET {{Api}}/health/ready
