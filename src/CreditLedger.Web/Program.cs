@@ -1,6 +1,9 @@
+using CreditLedger.Web.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
+builder.Services.AddLedgerApiClient(builder.Configuration);
 
 var app = builder.Build();
 

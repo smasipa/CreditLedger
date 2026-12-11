@@ -22,6 +22,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\CreditLedger.Domain\CreditLedger.Domain.csproj" />
     <ProjectReference Include="..\..\src\CreditLedger.Application\CreditLedger.Application.csproj" />
+    <ProjectReference Include="..\..\src\CreditLedger.Web\CreditLedger.Web.csproj" />
   </ItemGroup>
 
 </Project>
