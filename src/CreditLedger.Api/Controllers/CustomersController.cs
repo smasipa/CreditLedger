@@ -1,15 +1,18 @@
+using Asp.Versioning;
 using CreditLedger.Api.Errors;
 using CreditLedger.Api.Mapping;
 using CreditLedger.Api.Routing;
 using CreditLedger.Application.Abstractions.Messaging;
 using CreditLedger.Application.Balances.GetBalance;
 using CreditLedger.Contracts.Balances;
+using CreditLedger.Contracts.Versioning;
 using CreditLedger.Domain.Customers;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CreditLedger.Api.Controllers;
 
 [ApiController]
+[ApiVersion(LedgerApiVersions.V1)]
 [Route(ApiRoutes.Customers)]
 public sealed class CustomersController(
     IRequestHandler<GetBalanceQuery, CustomerBalance> getBalance) : ControllerBase

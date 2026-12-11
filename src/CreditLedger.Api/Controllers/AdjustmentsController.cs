@@ -1,4 +1,5 @@
 using System.Net.Mime;
+using Asp.Versioning;
 using CreditLedger.Api.Errors;
 using CreditLedger.Api.Mapping;
 using CreditLedger.Api.Routing;
@@ -6,12 +7,14 @@ using CreditLedger.Application.Abstractions.Messaging;
 using CreditLedger.Application.Adjustments.GetAdjustment;
 using CreditLedger.Application.Adjustments.RecordAdjustment;
 using CreditLedger.Contracts.Adjustments;
+using CreditLedger.Contracts.Versioning;
 using CreditLedger.Domain.Adjustments;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CreditLedger.Api.Controllers;
 
 [ApiController]
+[ApiVersion(LedgerApiVersions.V1)]
 [Route(ApiRoutes.Adjustments)]
 public sealed class AdjustmentsController(
     IRequestHandler<RecordAdjustmentCommand, RecordAdjustmentOutcome> recordAdjustment,
