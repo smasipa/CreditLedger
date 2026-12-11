@@ -1,6 +1,7 @@
 using Asp.Versioning;
 using CreditLedger.Api.Errors;
 using CreditLedger.Api.Mapping;
+using CreditLedger.Api.OpenApi;
 using CreditLedger.Api.Routing;
 using CreditLedger.Application.Abstractions.Messaging;
 using CreditLedger.Application.Balances.GetBalance;
@@ -19,6 +20,7 @@ public sealed class CustomersController(
 {
     [HttpGet(ApiRoutes.CustomerBalance)]
     [ProducesResponseType<BalanceResponse>(StatusCodes.Status200OK)]
+    [ProducesValidationProblem]
     public async Task<IActionResult> GetBalance(string customerId, CancellationToken cancellationToken)
     {
         var result = await getBalance.HandleAsync(new GetBalanceQuery(customerId), cancellationToken);

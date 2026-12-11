@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Asp.Versioning;
+using CreditLedger.Api.OpenApi;
 using CreditLedger.Contracts.Versioning;
 
 namespace CreditLedger.Api.Versioning;
@@ -20,7 +21,13 @@ internal static class ApiVersioningSetup
                 options.ReportApiVersions = true;
                 options.ApiVersionReader = new HeaderApiVersionReader(LedgerApiVersions.HeaderName);
             })
-            .AddMvc();
+            .AddMvc()
+            .AddApiExplorer(options => options.GroupNameFormat = ApiDocumentation.VersionGroupNameFormat)
+            .AddOpenApi(options => options.Document.AddDocumentTransformer((document, _, _) =>
+            {
+                document.Info.Title = ApiDocumentation.Title;
+                return Task.CompletedTask;
+            }));
 
         return services;
     }

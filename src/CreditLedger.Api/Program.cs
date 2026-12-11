@@ -1,4 +1,5 @@
 using CreditLedger.Api.Health;
+using CreditLedger.Api.OpenApi;
 using CreditLedger.Api.Versioning;
 using CreditLedger.Application;
 using CreditLedger.Infrastructure;
@@ -17,6 +18,22 @@ var app = builder.Build();
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi(ApiDocumentation.RoutePattern).WithDocumentPerVersion();
+    app.UseSwaggerUI(options =>
+    {
+        foreach (var description in app.DescribeApiVersions())
+        {
+            options.SwaggerEndpoint(
+                ApiDocumentation.DocumentUrl(description.GroupName),
+                $"{ApiDocumentation.Title} {description.GroupName}");
+        }
+
+        options.DocumentTitle = ApiDocumentation.Title;
+    });
+}
 
 app.UseHttpsRedirection();
 app.MapControllers();

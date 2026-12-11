@@ -2,6 +2,7 @@ using System.Net.Mime;
 using Asp.Versioning;
 using CreditLedger.Api.Errors;
 using CreditLedger.Api.Mapping;
+using CreditLedger.Api.OpenApi;
 using CreditLedger.Api.Routing;
 using CreditLedger.Application.Abstractions.Messaging;
 using CreditLedger.Application.Adjustments.GetAdjustment;
@@ -24,6 +25,9 @@ public sealed class AdjustmentsController(
     [Consumes(MediaTypeNames.Application.Json)]
     [ProducesResponseType<AdjustmentResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<AdjustmentResponse>(StatusCodes.Status200OK)]
+    [ProducesValidationProblem]
+    [ProducesProblem(StatusCodes.Status409Conflict)]
+    [ProducesProblem(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Record(RecordAdjustmentRequest request, CancellationToken cancellationToken)
     {
         var result = await recordAdjustment.HandleAsync(request.ToCommand(), cancellationToken);
@@ -44,6 +48,8 @@ public sealed class AdjustmentsController(
 
     [HttpGet(ApiRoutes.ByExternalAdjustmentId)]
     [ProducesResponseType<AdjustmentResponse>(StatusCodes.Status200OK)]
+    [ProducesValidationProblem]
+    [ProducesProblem(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetByExternalId(string externalAdjustmentId, CancellationToken cancellationToken)
     {
         var result = await getAdjustment.HandleAsync(new GetAdjustmentQuery(externalAdjustmentId), cancellationToken);
