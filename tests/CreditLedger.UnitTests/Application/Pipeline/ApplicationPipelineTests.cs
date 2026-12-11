@@ -29,12 +29,15 @@ public sealed class ApplicationPipelineTests
 
         result.IsSuccess.ShouldBeFalse();
         await _repository.DidNotReceive().FindByExternalIdAsync(Arg.Any<ExternalAdjustmentId>(), Arg.Any<CancellationToken>());
-        await _repository.DidNotReceive().AddAsync(Arg.Any<Adjustment>(), Arg.Any<CancellationToken>());
+        await _repository.DidNotReceive().AddOrGetExistingAsync(Arg.Any<Adjustment>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]
     public async Task RecordAdjustment_WithValidCommand_ReachesTheHandler()
     {
+        _repository
+            .AddOrGetExistingAsync(Arg.Any<Adjustment>(), Arg.Any<CancellationToken>())
+            .Returns(call => StoredAdjustment.Added(call.Arg<Adjustment>()));
         await using var services = BuildServices();
         await using var scope = services.CreateAsyncScope();
         var handler = scope.ServiceProvider.GetRequiredService<IRequestHandler<RecordAdjustmentCommand, RecordAdjustmentOutcome>>();

@@ -3,8 +3,10 @@ using CreditLedger.Infrastructure.Exceptions;
 using CreditLedger.Infrastructure.Persistence;
 using CreditLedger.Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace CreditLedger.Infrastructure;
 
@@ -18,7 +20,11 @@ public static class DependencyInjection
         var connectionString = configuration.GetConnectionString(ConnectionStringName)
             ?? throw InfrastructureExceptions.ConnectionStringMissing(ConnectionStringName);
 
-        services.AddDbContext<LedgerDbContext>(options => options.UseSqlServer(connectionString));
+        services.AddDbContext<LedgerDbContext>(options => options
+            .UseSqlServer(connectionString)
+            .ConfigureWarnings(warnings => warnings.Log(
+                (CoreEventId.SaveChangesFailed, LogLevel.Information),
+                (RelationalEventId.CommandError, LogLevel.Information))));
         services.AddScoped<IAdjustmentRepository, AdjustmentRepository>();
 
         return services;

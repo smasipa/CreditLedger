@@ -23,8 +23,7 @@ internal sealed class RecordAdjustmentHandler(
         var existing = await adjustments.FindByExternalIdAsync(input.ExternalAdjustmentId, cancellationToken);
         if (existing is not null)
         {
-            logger.AdjustmentAlreadyRecorded(existing.ExternalAdjustmentId.Value);
-            return RecordAdjustmentOutcome.AlreadyRecorded(existing);
+            return ResolveRepeatedSubmission(existing);
         }
 
         var adjustment = Adjustment.Record(
@@ -41,10 +40,15 @@ internal sealed class RecordAdjustmentHandler(
             return Result<RecordAdjustmentOutcome>.Failure(adjustment.Errors);
         }
 
-        await adjustments.AddAsync(adjustment.Value, cancellationToken);
+        var stored = await adjustments.AddOrGetExistingAsync(adjustment.Value, cancellationToken);
 
-        logger.AdjustmentRecorded(adjustment.Value.ExternalAdjustmentId.Value, adjustment.Value.CustomerId.Value);
-        return RecordAdjustmentOutcome.Recorded(adjustment.Value);
+        if (stored.WasAdded)
+        {
+            logger.AdjustmentRecorded(stored.Adjustment.ExternalAdjustmentId.Value, stored.Adjustment.CustomerId.Value);
+            return RecordAdjustmentOutcome.Recorded(stored.Adjustment);
+        }
+
+        return ResolveRepeatedSubmission(stored.Adjustment);
     }
 
     private static ValidatedInput ReadValidatedInput(RecordAdjustmentCommand command)
@@ -59,6 +63,12 @@ internal sealed class RecordAdjustmentHandler(
             AdjustmentReason.Create(command.Reason).Value,
             AdjustmentNotes.Create(command.Notes).Value,
             occurredAt);
+    }
+
+    private RecordAdjustmentOutcome ResolveRepeatedSubmission(Adjustment original)
+    {
+        logger.AdjustmentAlreadyRecorded(original.ExternalAdjustmentId.Value);
+        return RecordAdjustmentOutcome.AlreadyRecorded(original);
     }
 
     private sealed record ValidatedInput(

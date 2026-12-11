@@ -1,6 +1,7 @@
 using CreditLedger.Application.Abstractions;
 using CreditLedger.Application.Adjustments.RecordAdjustment;
 using CreditLedger.Domain.Adjustments;
+using CreditLedger.Domain.Common;
 using CreditLedger.UnitTests.Builders;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
@@ -18,6 +19,9 @@ public sealed class RecordAdjustmentHandlerTests
     public RecordAdjustmentHandlerTests()
     {
         _handler = new RecordAdjustmentHandler(_repository, _clock, NullLogger<RecordAdjustmentHandler>.Instance);
+        _repository
+            .AddOrGetExistingAsync(Arg.Any<Adjustment>(), Arg.Any<CancellationToken>())
+            .Returns(call => StoredAdjustment.Added(call.Arg<Adjustment>()));
     }
 
     [Fact]
@@ -29,7 +33,7 @@ public sealed class RecordAdjustmentHandlerTests
         recorded.IsNewlyRecorded.ShouldBeTrue();
         recorded.Adjustment.RecordedAt.ShouldBe(_clock.GetUtcNow());
         recorded.Adjustment.Amount.Value.ShouldBe(50.00m);
-        await _repository.Received(1).AddAsync(recorded.Adjustment, Arg.Any<CancellationToken>());
+        await _repository.Received(1).AddOrGetExistingAsync(recorded.Adjustment, Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -44,7 +48,24 @@ public sealed class RecordAdjustmentHandlerTests
 
         outcome.Value.IsNewlyRecorded.ShouldBeFalse();
         outcome.Value.Adjustment.ShouldBeSameAs(original);
-        await _repository.DidNotReceive().AddAsync(Arg.Any<Adjustment>(), Arg.Any<CancellationToken>());
+        await _repository.DidNotReceive().AddOrGetExistingAsync(Arg.Any<Adjustment>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenConcurrentRequestWinsTheInsert_ReturnsTheWinnersAdjustment()
+    {
+        var winner = new AdjustmentBuilder().WithReason("Recorded by the concurrent request").Build();
+        _repository
+            .FindByExternalIdAsync(winner.ExternalAdjustmentId, Arg.Any<CancellationToken>())
+            .Returns((Adjustment?)null);
+        _repository
+            .AddOrGetExistingAsync(Arg.Any<Adjustment>(), Arg.Any<CancellationToken>())
+            .Returns(StoredAdjustment.AlreadyStored(winner));
+
+        var outcome = await _handler.HandleAsync(RecordAdjustmentCommands.Valid(), CancellationToken.None);
+
+        outcome.Value.IsNewlyRecorded.ShouldBeFalse();
+        outcome.Value.Adjustment.ShouldBeSameAs(winner);
     }
 
     [Fact]

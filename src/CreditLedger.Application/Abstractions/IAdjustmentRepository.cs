@@ -9,5 +9,5 @@ public interface IAdjustmentRepository
 
     Task<IReadOnlyList<Adjustment>> ListByCustomerAsync(CustomerId customerId, CancellationToken cancellationToken);
 
-    Task AddAsync(Adjustment adjustment, CancellationToken cancellationToken);
+    Task<StoredAdjustment> AddOrGetExistingAsync(Adjustment adjustment, CancellationToken cancellationToken);
 }
