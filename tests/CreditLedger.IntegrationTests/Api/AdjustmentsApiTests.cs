@@ -49,6 +49,20 @@ public sealed class AdjustmentsApiTests(LedgerApiFactory factory)
     }
 
     [Fact]
+    public async Task Post_SameExternalIdWithDifferentAmount_Returns409AndKeepsOriginal()
+    {
+        var customerId = TestData.UniqueCustomerId();
+        var original = TestData.Adjustment(customerId, 120m);
+
+        await _client.PostAsJsonAsync(LedgerApiRoutes.Adjustments, original);
+        var conflicting = await _client.PostAsJsonAsync(LedgerApiRoutes.Adjustments, original with { Amount = 1200m });
+
+        conflicting.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        (await conflicting.ReadErrorCodesAsync()).ShouldBe(["adjustment.external_id_conflict"]);
+        (await BalanceApiTests.GetBalanceAsync(_client, customerId)).Balance.ShouldBe(120.00m);
+    }
+
+    [Fact]
     public async Task Post_WithMissingAndInvalidFields_Returns400WithEveryFieldInOneResponse()
     {
         var request = new RecordAdjustmentRequest { Amount = 10.001m };
