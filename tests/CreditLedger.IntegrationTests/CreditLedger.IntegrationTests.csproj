@@ -22,6 +22,7 @@
     <ProjectReference Include="..\..\src\CreditLedger.Api\CreditLedger.Api.csproj" />
     <ProjectReference Include="..\..\src\CreditLedger.Infrastructure\CreditLedger.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\CreditLedger.Contracts\CreditLedger.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\CreditLedger.Web\CreditLedger.Web.csproj" Aliases="Viewer" />
   </ItemGroup>
 
 </Project>
