@@ -24,7 +24,7 @@ public sealed class CustomerBalance
         DateTimeOffset asOf)
     {
         var balance = history
-            .Where(adjustment => adjustment.CustomerId == customerId)
+            .Where(adjustment => adjustment.CustomerId == customerId && adjustment.OccurredAt <= asOf)
             .Aggregate(Money.Zero, (total, adjustment) => total + adjustment.Amount);
 
         return new CustomerBalance(customerId, balance, asOf.ToUniversalTime());
