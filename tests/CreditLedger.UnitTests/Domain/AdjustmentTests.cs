@@ -8,6 +8,18 @@ namespace CreditLedger.UnitTests.Domain;
 public sealed class AdjustmentTests
 {
     [Fact]
+    public void Record_WithValidInput_StoresTimesInUtc()
+    {
+        var occurredInJohannesburg = new DateTimeOffset(2026, 11, 12, 12, 30, 0, TimeSpan.FromHours(2));
+
+        var adjustment = new AdjustmentBuilder().OccurredAt(occurredInJohannesburg).Build();
+
+        adjustment.OccurredAt.Offset.ShouldBe(TimeSpan.Zero);
+        adjustment.OccurredAt.ShouldBe(occurredInJohannesburg);
+        adjustment.RecordedAt.Offset.ShouldBe(TimeSpan.Zero);
+    }
+
+    [Fact]
     public void Record_WithZeroAmount_Fails()
     {
         var result = new AdjustmentBuilder().WithAmount(0m).TryBuild();

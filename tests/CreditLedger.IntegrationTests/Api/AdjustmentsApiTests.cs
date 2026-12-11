@@ -64,6 +64,26 @@ public sealed class AdjustmentsApiTests(LedgerApiFactory factory)
     }
 
     [Fact]
+    public async Task Post_WithTimestampWithoutTimeZone_Returns400()
+    {
+        const string json = """
+            {
+              "externalAdjustmentId": "adj-no-zone",
+              "customerId": "C00123",
+              "amount": 10.00,
+              "reason": "Return",
+              "occurredAt": "2026-11-12T10:30:00"
+            }
+            """;
+
+        var response = await _client.PostAsync(
+            LedgerApiRoutes.Adjustments,
+            new StringContent(json, Encoding.UTF8, MediaTypeNames.Application.Json));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
     public async Task Post_OccurringInTheFuture_Returns422WithErrorCode()
     {
         var request = TestData.Adjustment(TestData.UniqueCustomerId(), 10m) with
