@@ -62,6 +62,20 @@ public sealed class CustomerBalanceTests
     }
 
     [Fact]
+    public void Calculate_ExcludesAdjustmentsThatOccurAfterAsOf()
+    {
+        Adjustment[] history =
+        [
+            new AdjustmentBuilder().WithAmount(10.00m).OccurredAt(AsOf.AddMinutes(-1)).Build(),
+            new AdjustmentBuilder().WithAmount(99.00m).OccurredAt(AsOf.AddMinutes(1)).RecordedAt(AsOf).Build(),
+        ];
+
+        var balance = CustomerBalance.Calculate(Customer, history, AsOf);
+
+        balance.Balance.Value.ShouldBe(10.00m);
+    }
+
+    [Fact]
     public void Calculate_IgnoresOtherCustomersAdjustments()
     {
         Adjustment[] history =
