@@ -41,6 +41,11 @@ namespace CreditLedger.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<bool>("IsDuplicate")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
                     b.Property<string>("Notes")
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
@@ -62,7 +67,9 @@ namespace CreditLedger.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("IX_Adjustments_CustomerId");
 
                     b.HasIndex("ExternalAdjustmentId")
-                        .HasDatabaseName("IX_Adjustments_ExternalAdjustmentId");
+                        .IsUnique()
+                        .HasDatabaseName("UX_Adjustments_ExternalAdjustmentId")
+                        .HasFilter("[IsDuplicate] = 0");
 
                     b.ToTable("Adjustments", (string)null);
                 });

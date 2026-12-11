@@ -10,11 +10,19 @@ internal sealed class AdjustmentConfiguration : IEntityTypeConfiguration<Adjustm
 {
     public const string TableName = "Adjustments";
     public const string CustomerIdIndexName = "IX_Adjustments_CustomerId";
-    public const string ExternalAdjustmentIdIndexName = "IX_Adjustments_ExternalAdjustmentId";
+    public const string UniqueExternalAdjustmentIdIndexName = "UX_Adjustments_ExternalAdjustmentId";
+    public const string IsDuplicateColumn = "IsDuplicate";
+    public const string ExcludeDuplicatesFilter = $"[{IsDuplicateColumn}] = 0";
 
     public void Configure(EntityTypeBuilder<Adjustment> builder)
     {
         builder.ToTable(TableName);
+
+        builder.Property<bool>(IsDuplicateColumn)
+            .HasDefaultValue(false)
+            .IsRequired();
+
+        builder.HasQueryFilter(adjustment => !EF.Property<bool>(adjustment, IsDuplicateColumn));
 
         builder.HasKey(adjustment => adjustment.Id);
         builder.Property(adjustment => adjustment.Id).ValueGeneratedNever();
@@ -48,6 +56,8 @@ internal sealed class AdjustmentConfiguration : IEntityTypeConfiguration<Adjustm
             .HasDatabaseName(CustomerIdIndexName);
 
         builder.HasIndex(adjustment => adjustment.ExternalAdjustmentId)
-            .HasDatabaseName(ExternalAdjustmentIdIndexName);
+            .HasDatabaseName(UniqueExternalAdjustmentIdIndexName)
+            .IsUnique()
+            .HasFilter(ExcludeDuplicatesFilter);
     }
 }
