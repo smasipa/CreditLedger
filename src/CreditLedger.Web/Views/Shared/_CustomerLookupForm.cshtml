@@ -1,0 +1,11 @@
+@model string
+
+<form method="get" asp-route="@WebRoutes.CustomerLookupName" class="row g-2 mb-4" role="search">
+    <div class="col-sm-8 col-md-5">
+        <label for="customerId" class="visually-hidden">Customer id</label>
+        <input id="customerId" name="customerId" value="@Model" class="form-control" placeholder="Customer id, for example C00123" required />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Show balance</button>
+    </div>
+</form>

@@ -1,0 +1,54 @@
+@model CustomerBalanceViewModel
+@{
+    ViewData["Title"] = $"Balance for {Model.Balance.CustomerId}";
+}
+
+<partial name="_CustomerLookupForm" model="@Model.Balance.CustomerId" />
+
+<section class="card mb-4" aria-labelledby="balance-heading">
+    <div class="card-body">
+        <h1 id="balance-heading" class="h6 text-muted mb-1">Balance for customer <span class="fw-semibold text-body">@Model.Balance.CustomerId</span></h1>
+        <p id="balance-amount" class="display-6 mb-1 @(Model.Balance.Balance < 0 ? "text-danger" : string.Empty)">@LedgerFormat.Money(Model.Balance.Balance)</p>
+        <p class="small text-muted mb-0">
+            As of <time datetime="@LedgerFormat.IsoTimestamp(Model.Balance.AsOf)">@LedgerFormat.UtcTimestamp(Model.Balance.AsOf)</time>
+        </p>
+    </div>
+</section>
+
+<h2 class="h5">Recent adjustments</h2>
+
+@if (Model.RecentAdjustments.Count == 0)
+{
+    <p class="text-muted">No adjustments have been recorded for this customer.</p>
+}
+else
+{
+    <p class="small text-muted">The @Model.RecentAdjustments.Count most recent, newest first by when they occurred.</p>
+    <div class="table-responsive">
+        <table id="recent-adjustments" class="table table-sm align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Occurred (UTC)</th>
+                    <th scope="col">Type</th>
+                    <th scope="col" class="text-end">Amount</th>
+                    <th scope="col">Reason</th>
+                    <th scope="col">Notes</th>
+                    <th scope="col">External id</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var adjustment in Model.RecentAdjustments)
+                {
+                    <tr>
+                        <td class="text-nowrap"><time datetime="@LedgerFormat.IsoTimestamp(adjustment.OccurredAt)">@LedgerFormat.UtcTimestamp(adjustment.OccurredAt)</time></td>
+                        <td>@LedgerFormat.AdjustmentType(adjustment.Amount)</td>
+                        <td class="text-end font-monospace @(adjustment.Amount < 0 ? "text-danger" : "text-success")">@LedgerFormat.SignedMoney(adjustment.Amount)</td>
+                        <td>@adjustment.Reason</td>
+                        <td>@adjustment.Notes</td>
+                        <td><code>@adjustment.ExternalAdjustmentId</code></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

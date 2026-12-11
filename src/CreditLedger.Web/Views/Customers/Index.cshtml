@@ -1,0 +1,18 @@
+@model CustomerLookupViewModel
+@{
+    ViewData["Title"] = "Customer balance";
+}
+
+<h1 class="h3 mb-3">Customer balance</h1>
+
+<partial name="_CustomerLookupForm" model="@(Model.CustomerId ?? string.Empty)" />
+
+@if (Model.Problems.Count > 0)
+{
+    <div class="alert alert-danger" role="alert">
+        @foreach (var problem in Model.Problems)
+        {
+            <p class="mb-0">@problem</p>
+        }
+    </div>
+}
