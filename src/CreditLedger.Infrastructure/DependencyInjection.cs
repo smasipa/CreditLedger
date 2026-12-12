@@ -29,7 +29,8 @@ public static class DependencyInjection
         services.AddScoped<IAdjustmentRepository, AdjustmentRepository>();
 
         services.AddHealthChecks()
-            .AddDbContextCheck<LedgerDbContext>(tags: [HealthCheckTags.Ready]);
+            .AddDbContextCheck<LedgerDbContext>(tags: [HealthCheckTags.Ready])
+            .AddCheck<MigrationsAppliedHealthCheck>(MigrationsAppliedHealthCheck.Name, tags: [HealthCheckTags.Ready]);
 
         return services;
     }
