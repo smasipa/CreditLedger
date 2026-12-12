@@ -69,6 +69,13 @@ internal sealed class RecordAdjustmentHandler(
     {
         if (!original.HasSameFinancialEffectAs(input.CustomerId, input.Amount))
         {
+            logger.ConflictingResubmissionRejected(
+                original.ExternalAdjustmentId.Value,
+                submittedCustomerId: input.CustomerId.Value,
+                submittedAmount: input.Amount.Value,
+                recordedCustomerId: original.CustomerId.Value,
+                recordedAmount: original.Amount.Value);
+
             return AdjustmentErrors.ExternalIdUsedForDifferentAdjustment;
         }
 

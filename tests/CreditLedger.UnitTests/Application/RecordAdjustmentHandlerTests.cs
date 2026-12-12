@@ -1,9 +1,11 @@
+using System.Globalization;
 using CreditLedger.Application.Abstractions;
 using CreditLedger.Application.Adjustments.RecordAdjustment;
 using CreditLedger.Domain.Adjustments;
 using CreditLedger.Domain.Common;
 using CreditLedger.UnitTests.Builders;
-using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using Shouldly;
@@ -14,11 +16,12 @@ public sealed class RecordAdjustmentHandlerTests
 {
     private readonly IAdjustmentRepository _repository = Substitute.For<IAdjustmentRepository>();
     private readonly FakeTimeProvider _clock = new(AdjustmentBuilder.DefaultRecordedAt);
+    private readonly FakeLogger<RecordAdjustmentHandler> _logger = new();
     private readonly RecordAdjustmentHandler _handler;
 
     public RecordAdjustmentHandlerTests()
     {
-        _handler = new RecordAdjustmentHandler(_repository, _clock, NullLogger<RecordAdjustmentHandler>.Instance);
+        _handler = new RecordAdjustmentHandler(_repository, _clock, _logger);
         _repository
             .AddOrGetExistingAsync(Arg.Any<Adjustment>(), Arg.Any<CancellationToken>())
             .Returns(call => StoredAdjustment.Added(call.Arg<Adjustment>()));
@@ -49,6 +52,7 @@ public sealed class RecordAdjustmentHandlerTests
         outcome.Value.IsNewlyRecorded.ShouldBeFalse();
         outcome.Value.Adjustment.ShouldBeSameAs(original);
         await _repository.DidNotReceive().AddOrGetExistingAsync(Arg.Any<Adjustment>(), Arg.Any<CancellationToken>());
+        _logger.Collector.GetSnapshot().ShouldNotContain(record => record.Level >= LogLevel.Warning);
     }
 
     [Fact]
@@ -65,6 +69,25 @@ public sealed class RecordAdjustmentHandlerTests
         error.ShouldBe(AdjustmentErrors.ExternalIdUsedForDifferentAdjustment);
         error.Kind.ShouldBe(ErrorKind.Conflict);
         await _repository.DidNotReceive().AddOrGetExistingAsync(Arg.Any<Adjustment>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenRepeatedWithDifferentAmount_LogsWarningWithRecordedAndSubmittedDetails()
+    {
+        var original = new AdjustmentBuilder().Build();
+        _repository
+            .FindByExternalIdAsync(original.ExternalAdjustmentId, Arg.Any<CancellationToken>())
+            .Returns(original);
+
+        await _handler.HandleAsync(RecordAdjustmentCommands.Valid() with { Amount = 75.00m }, CancellationToken.None);
+
+        var warning = _logger.Collector.GetSnapshot().ShouldHaveSingleItem();
+        warning.Level.ShouldBe(LogLevel.Warning);
+        warning.GetStructuredStateValue("ExternalAdjustmentId").ShouldBe(original.ExternalAdjustmentId.Value);
+        warning.GetStructuredStateValue("SubmittedCustomerId").ShouldBe(original.CustomerId.Value);
+        warning.GetStructuredStateValue("RecordedCustomerId").ShouldBe(original.CustomerId.Value);
+        warning.GetStructuredStateValue("SubmittedAmount").ShouldBe(75.00m.ToString(CultureInfo.InvariantCulture));
+        warning.GetStructuredStateValue("RecordedAmount").ShouldBe(original.Amount.Value.ToString(CultureInfo.InvariantCulture));
     }
 
     [Fact]
