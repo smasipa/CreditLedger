@@ -99,4 +99,15 @@ public sealed class CustomerBalanceTests
         balance.AsOf.Offset.ShouldBe(TimeSpan.Zero);
         balance.AsOf.ShouldBe(asOfInJohannesburg);
     }
+
+    [Fact]
+    public void Calculate_WithCustomerIdInDifferentCase_IncludesTheirAdjustments()
+    {
+        Adjustment[] history = [new AdjustmentBuilder().WithAmount(50.00m).Build()];
+        var sameCustomerInLowerCase = CustomerId.Create(AdjustmentBuilder.DefaultCustomerId.ToLowerInvariant()).Value;
+
+        var balance = CustomerBalance.Calculate(sameCustomerInLowerCase, history, AsOf);
+
+        balance.Balance.Value.ShouldBe(50.00m);
+    }
 }

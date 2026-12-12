@@ -58,4 +58,24 @@ public sealed class IdentifierTests
         ExternalAdjustmentId.Create("adj-2026-0042").Value
             .ShouldBe(ExternalAdjustmentId.Create(" adj-2026-0042 ").Value);
     }
+
+    [Fact]
+    public void CustomerId_DifferingOnlyInCase_AreEqualWithSameHashCode()
+    {
+        var upper = CustomerId.Create("C00123-AB").Value;
+        var lower = CustomerId.Create("c00123-ab").Value;
+
+        upper.ShouldBe(lower);
+        upper.GetHashCode().ShouldBe(lower.GetHashCode());
+    }
+
+    [Fact]
+    public void ExternalAdjustmentId_DifferingOnlyInCase_AreEqualWithSameHashCode()
+    {
+        var upper = ExternalAdjustmentId.Create("ADJ-2026-0042").Value;
+        var lower = ExternalAdjustmentId.Create("adj-2026-0042").Value;
+
+        upper.ShouldBe(lower);
+        upper.GetHashCode().ShouldBe(lower.GetHashCode());
+    }
 }

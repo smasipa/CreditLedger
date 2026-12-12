@@ -29,11 +29,12 @@ public readonly struct CustomerId : IEquatable<CustomerId>
 
     public override string ToString() => Value;
 
-    public bool Equals(CustomerId other) => string.Equals(Value, other.Value, StringComparison.Ordinal);
+    // Case-insensitive to match SQL Server, which looks IDs up with a case-insensitive collation.
+    public bool Equals(CustomerId other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
 
     public override bool Equals(object? obj) => obj is CustomerId other && Equals(other);
 
-    public override int GetHashCode() => Value.GetHashCode(StringComparison.Ordinal);
+    public override int GetHashCode() => Value.GetHashCode(StringComparison.OrdinalIgnoreCase);
 
     public static bool operator ==(CustomerId left, CustomerId right) => left.Equals(right);
 

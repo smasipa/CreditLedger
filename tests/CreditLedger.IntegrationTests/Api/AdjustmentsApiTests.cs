@@ -63,6 +63,20 @@ public sealed class AdjustmentsApiTests(LedgerApiFactory factory)
     }
 
     [Fact]
+    public async Task Post_RepeatedWithCustomerIdInDifferentCase_Returns200WithOriginal()
+    {
+        var customerId = TestData.UniqueCustomerId();
+        var original = TestData.Adjustment(customerId, 120m);
+
+        var first = await _client.PostAsJsonAsync(LedgerApiRoutes.Adjustments, original);
+        var retry = await _client.PostAsJsonAsync(LedgerApiRoutes.Adjustments, original with { CustomerId = customerId.ToUpperInvariant() });
+
+        first.StatusCode.ShouldBe(HttpStatusCode.Created);
+        retry.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await BalanceApiTests.GetBalanceAsync(_client, customerId)).Balance.ShouldBe(120.00m);
+    }
+
+    [Fact]
     public async Task Post_WithMissingAndInvalidFields_Returns400WithEveryFieldInOneResponse()
     {
         var request = new RecordAdjustmentRequest { Amount = 10.001m };

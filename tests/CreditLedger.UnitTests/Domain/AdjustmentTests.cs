@@ -93,4 +93,13 @@ public sealed class AdjustmentTests
 
         original.HasSameFinancialEffectAs(otherCustomer, original.Amount).ShouldBeFalse();
     }
+
+    [Fact]
+    public void HasSameFinancialEffectAs_WithCustomerIdInDifferentCase_IsTrue()
+    {
+        var original = new AdjustmentBuilder().Build();
+        var sameCustomerInLowerCase = new AdjustmentBuilder().ForCustomer(AdjustmentBuilder.DefaultCustomerId.ToLowerInvariant()).Build().CustomerId;
+
+        original.HasSameFinancialEffectAs(sameCustomerInLowerCase, original.Amount).ShouldBeTrue();
+    }
 }

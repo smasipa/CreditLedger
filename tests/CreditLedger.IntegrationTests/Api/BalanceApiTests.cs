@@ -38,6 +38,18 @@ public sealed class BalanceApiTests(LedgerApiFactory factory)
         balance.AsOf.Offset.ShouldBe(TimeSpan.Zero);
     }
 
+    [Fact]
+    public async Task Get_WithCustomerIdInDifferentCase_ReturnsTheSameBalance()
+    {
+        var customerId = TestData.UniqueCustomerId();
+        var response = await _client.PostAsJsonAsync(LedgerApiRoutes.Adjustments, TestData.Adjustment(customerId, 80.00m));
+        response.StatusCode.ShouldBe(HttpStatusCode.Created);
+
+        var balance = await GetBalanceAsync(_client, customerId.ToUpperInvariant());
+
+        balance.Balance.ShouldBe(80.00m);
+    }
+
     internal static async Task<BalanceResponse> GetBalanceAsync(HttpClient client, string customerId)
     {
         var response = await client.GetAsync(LedgerApiRoutes.Balance(customerId));
