@@ -78,3 +78,9 @@ The duplicate-prevention design wouldn't change, because it depends on SQL Serve
 
 - Add an automated test for the migration's duplicate flagging, which was only tested manually.
 - Calculate the balance with a SQL `SUM` instead of loading every row.
+
+## How AI was used in our project
+- Scaffolding our backend
+- Writing the integration tests, and unit tests
+- Writing some of the class files and verifying how we could port our application to an earlier .NET framework.
+- The model used was claude code in VS Code.
